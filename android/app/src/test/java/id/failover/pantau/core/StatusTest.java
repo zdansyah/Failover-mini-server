@@ -81,6 +81,21 @@ public class StatusTest {
     }
 
     @Test
+    public void sebabGagalTidakTertimpa() throws Exception {
+        Perangkat p = new Perangkat();
+        p.alamat = "127.0.0.1";
+        p.user = "x";
+        // aplikasi dianggap tertutup, jadi ditolak sebelum menyentuh jaringan
+        Ssh s = new Ssh(p, Ssh.buatKunci(), null, () -> false, () -> { });
+        try {
+            s.jalankan("true", 1000);
+            org.junit.Assert.fail("harusnya gagal");
+        } catch (SshGagal e) {
+            assertFalse(e.getMessage(), e.getCause() instanceof SshGagal);
+        }
+    }
+
+    @Test
     public void grupBaruTerdeteksi() {
         assertFalse(baca("@@grup\nbudi adm\nadm budi\n").grupBasi);
         assertTrue(baca("@@grup\nbudi adm\nbudi adm docker\n").grupBasi);

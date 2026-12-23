@@ -95,6 +95,8 @@ public class Ssh {
                 Thread.sleep(15);
             }
             return new Hasil(new String(isi.toByteArray(), StandardCharsets.UTF_8), ch.getExitStatus());
+        } catch (SshGagal e) {
+            throw e; // sebab aslinya (login ditolak, identitas berubah, dst.) jangan tertimpa
         } catch (JSchException | IOException e) {
             tutup();
             throw new SshGagal(SshGagal.Sebab.TERPUTUS, "Koneksi terputus di tengah jalan.", e);
