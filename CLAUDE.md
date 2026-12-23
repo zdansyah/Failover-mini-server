@@ -14,6 +14,14 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 - Hanya mendukung satu modem cadangan (HiFi Air atau Orbit, bukan dua-duanya).
 - Belum diuji di Ubuntu asli: bagian `install` (systemd, systemd-resolved), `status`, `uninstall`, dan netplan.
 
+## Aplikasi Android (`android/`)
+- Java tanpa library UI, SSH pakai jsch. `core/` tidak bergantung ke Android, jadi bisa dites di JVM.
+- Pilihan pemilik: APK saja, tanpa VPS, tanpa bot, tanpa program tambahan di mini PC. Tampilan mengikuti contoh gambar (kartu putih, aksen biru), dengan tema terang dan gelap.
+- Pengecekan rutin (`Perintah.status`) harus tetap ringan: cuma baca `/proc`, `/sys`, dan rute. Docker dan PM2 hanya dipanggil saat layarnya dibuka, dan PM2 tidak boleh dipanggil kalau daemonnya mati (perintah pm2 akan menyalakannya).
+- Teks log di `failover.sh` dibaca oleh `Status.bacaRiwayat`. Kalau teksnya diubah, ubah juga di sana.
+- Tes: `gradle :app:testDebugUnitTest`. Potret layar tersimpan di `android/app/build/potret`.
+- Kunci tanda tangan APK rilis tidak ada di repo. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
+
 ## Aturan
 - Jangan ubah netplan, rute, atau service jaringan tanpa persetujuan. Salah IP bisa memutus akses jarak jauh, termasuk sesi ini.
 - Pakai `netplan try`, bukan `netplan apply`.

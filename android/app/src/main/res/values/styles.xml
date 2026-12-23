@@ -1,0 +1,14 @@
+<resources>
+    <style name="TemaDasar" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Tema" parent="TemaDasar">
+        <item name="android:colorAccent">@color/biru</item>
+        <item name="android:colorPrimary">@color/biru</item>
+        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:statusBarColor">@color/latar</item>
+        <item name="android:windowLightStatusBar">@bool/bilah_terang</item>
+        <item name="android:navigationBarColor">@color/latar</item>
+        <item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">@bool/bilah_terang</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/redup</item>
+    </style>
+</resources>

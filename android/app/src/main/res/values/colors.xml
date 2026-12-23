@@ -1,0 +1,21 @@
+<resources>
+    <color name="latar">#EEF3FC</color>
+    <color name="panel">#FFFFFF</color>
+    <color name="tinta">#0C1424</color>
+    <color name="redup">#5A657A</color>
+    <color name="garis">#E1E7F1</color>
+    <color name="ubin">#F7F9FD</color>
+    <color name="biru">#0A6CFF</color>
+    <color name="biru_muda">#DCE8FF</color>
+    <color name="hijau">#12B01A</color>
+    <color name="hijau_tua">#0A8412</color>
+    <color name="hijau_muda">#E3F7E4</color>
+    <color name="ungu">#8B5CF6</color>
+    <color name="merah">#F0524F</color>
+    <color name="merah_tua">#C02624</color>
+    <color name="merah_muda">#FDE7E6</color>
+    <color name="oranye_tua">#9A4B00</color>
+    <color name="oranye_muda">#FFEBD2</color>
+    <color name="putih">#FFFFFF</color>
+    <color name="biru_tombol">#0A6CFF</color>
+</resources>
