@@ -10,6 +10,8 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 
 ## Status
 - Sudah diuji di simulasi network namespace: internet utama putus, router utama mati total, rute terhapus paksa, dan balik ke utama. Pindah sekitar 25 detik, balik sekitar 60 detik.
+- Juga sudah diuji di simulasi: crash saat memakai cadangan, salah IP saat install, ping diblokir, cadangan tanpa internet, dan kabel mini PC dicabut.
+- Hanya mendukung satu modem cadangan (HiFi Air atau Orbit, bukan dua-duanya).
 - Belum diuji di Ubuntu asli: bagian `install` (systemd, systemd-resolved), `status`, `uninstall`, dan netplan.
 
 ## Aturan

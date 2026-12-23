@@ -33,6 +33,12 @@ IP `.2`, `.11` dan `.12` harus di luar rentang DHCP router.
    sudo bash failover.sh install 192.168.1.2
    ```
 
+   Modem cadangan lain (Orbit, dll) juga bisa, asal punya port LAN dan IP LAN-nya bisa diganti. Tambahkan namanya:
+
+   ```bash
+   sudo bash failover.sh install 192.168.1.2 "Orbit"
+   ```
+
 ## Perintah
 
 ```bash
