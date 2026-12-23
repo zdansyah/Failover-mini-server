@@ -184,6 +184,38 @@ public class TampilanTest {
         semuaLayar("-kecil");
     }
 
+    /** Sentuhan sungguhan di tengah tulisan, seperti jari pengguna. */
+    private static void sentuh(Activity a, String teks) {
+        View akar = a.getWindow().getDecorView();
+        TextView t = cari(akar, teks);
+        assertNotNull("tidak ada: " + teks, t);
+        int[] x = new int[2];
+        t.getLocationInWindow(x);
+        long w = android.os.SystemClock.uptimeMillis();
+        for (int aksi : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            akar.dispatchTouchEvent(android.view.MotionEvent.obtain(w, w + 50, aksi,
+                    x[0] + t.getWidth() / 2f, x[1] + t.getHeight() / 2f, 0));
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test
+    public void menuBawahDanTemaBisaDitekan() {
+        MainActivity m = buka(MainActivity.class).get();
+        isiData();
+        sentuh(m, "Perangkat");
+        ada(m, "100.101.10.1");
+        sentuh(m, "Riwayat");
+        ada(m, "Kemarin");
+        sentuh(m, "Pengaturan");
+        ada(m, "Ikuti HP");
+        sentuh(m, "Beranda");
+        ada(m, "Internet aktif");
+        sentuh(m, "Pengaturan");
+        sentuh(m, "Gelap"); // layar dibuat ulang setelah ini
+        assertEquals(Layar.GELAP, app.pref().getString("tema", ""));
+    }
+
     @Test
     public void passwordDisensor() {
         java.util.List<View> kolom = new java.util.ArrayList<>();
