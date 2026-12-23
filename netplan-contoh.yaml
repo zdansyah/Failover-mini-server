@@ -1,0 +1,15 @@
+# Salin ke /etc/netplan/99-failover.yaml di tiap mini PC, lalu:
+#   sudo chmod 600 /etc/netplan/99-failover.yaml
+#   sudo netplan try
+network:
+  version: 2
+  ethernets:
+    enp1s0:                          # ganti dengan nama port dari `ip route`
+      dhcp4: false
+      addresses: [192.168.1.11/24]   # mini PC 1 = .11, mini PC 2 = .12
+      routes:
+        - to: default
+          via: 192.168.1.1           # IP router MyRepublic
+          metric: 100                # wajib, harus lebih besar dari 5
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
