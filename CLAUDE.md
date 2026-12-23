@@ -11,7 +11,7 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 ## Status
 - Sudah diuji di simulasi network namespace: internet utama putus, router utama mati total, rute terhapus paksa, dan balik ke utama. Pindah sekitar 25 detik, balik sekitar 60 detik.
 - Juga sudah diuji di simulasi: crash saat memakai cadangan, salah IP saat install, ping diblokir, cadangan tanpa internet, dan kabel mini PC dicabut.
-- Aplikasi Android sudah diuji di emulator (Android 11) lawan mini PC simulasi: pasang kunci lewat password, dashboard, deteksi pindah internet, Docker, PM2, layar SSH, tema. Belum diuji di HP asli, lewat Tailscale, dan di mini PC asli. Restart mini PC baru diuji dengan perintah reboot tiruan.
+- Aplikasi Android sudah diuji di emulator (Android 11) lawan mini PC simulasi: pasang kunci lewat password, dashboard, deteksi pindah internet, Docker, PM2, layar SSH, layar port, tema, dan update 1.0 ke 1.1. Belum diuji di HP asli, lewat Tailscale, dan di mini PC asli. Restart mini PC baru diuji dengan perintah reboot tiruan.
 - Hanya mendukung satu modem cadangan (HiFi Air atau Orbit, bukan dua-duanya).
 - Belum diuji di Ubuntu asli: bagian `install` (systemd, systemd-resolved), `status`, `uninstall`, dan netplan.
 
@@ -19,6 +19,7 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 - Java tanpa library UI, SSH pakai jsch. `core/` tidak bergantung ke Android, jadi bisa dites di JVM.
 - Pilihan pemilik: APK saja, tanpa VPS, tanpa bot, tanpa program tambahan di mini PC. Tampilan mengikuti contoh gambar (kartu putih, aksen biru), dengan tema terang dan gelap.
 - Pengecekan rutin (`Perintah.status`) harus tetap ringan: cuma baca `/proc`, `/sys`, dan rute. Docker dan PM2 hanya dipanggil saat layarnya dibuka, dan PM2 tidak boleh dipanggil kalau daemonnya mati (perintah pm2 akan menyalakannya).
+- Layar port (`Perintah.port`, `InfoPort`) juga hanya dipanggil saat dibuka, tanpa sudo. Pemilik ingin tampilan tambahan tetap bersih dan simpel: satu nama dan satu keterangan pendek per baris, tanpa paragraf penjelasan.
 - Teks log di `failover.sh` dibaca oleh `Status.bacaRiwayat`. Kalau teksnya diubah, ubah juga di sana.
 - Tes: `gradle :app:testDebugUnitTest`. Potret layar tersimpan di `android/app/build/potret`.
 - Kunci tanda tangan APK rilis tidak ada di repo. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
