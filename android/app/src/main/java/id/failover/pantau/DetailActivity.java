@@ -97,6 +97,15 @@ public class DetailActivity extends Layar {
         jalur.addView(bj);
         isi.addView(jalur, Ui.lebar(this, 14));
 
+        LinearLayout port = Ui.panel(this);
+        LinearLayout bp = Ui.baris(this);
+        bp.addView(Ui.ikon(this, R.drawable.ic_port, R.color.biru), Ui.ukuran(this, 22, 22, 0));
+        bp.addView(Ui.teks(this, "Port dan domain", 15, R.color.tinta), Ui.bagi(this, 12));
+        bp.addView(Ui.ikon(this, R.drawable.ic_kanan, R.color.redup), Ui.ukuran(this, 22, 22, 0));
+        port.addView(bp);
+        isi.addView(Ui.klik(port, v -> startActivity(new Intent(this, PortActivity.class).putExtra("id", t.p.id))),
+                Ui.lebar(this, 14));
+
         LinearLayout k = Ui.panel(this);
         k.addView(new Pilihan(this, new String[]{"Resource", "Layanan"}, 0, this::tab));
         resource = Ui.kolom(this);

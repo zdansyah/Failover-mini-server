@@ -73,6 +73,37 @@ public final class Perintah {
         return CARI_PM2 + "pm2 logs " + id + " --lines 60 --nostream --raw 2>&1";
     }
 
+    /**
+     * Port yang dibuka, programnya, serta domain dan umur SSL. Hanya membaca, dan tidak butuh sudo:
+     * nama service milik user lain dicari dari nomor cgroup-nya, dan SSL dilihat dengan menyapa port 443
+     * dari dalam mini PC sendiri, karena file sertifikatnya hanya bisa dibaca root.
+     */
+    public static String port() {
+        return AWAL + "command -v ss >/dev/null || { echo @@tidakada; exit 0; }\n"
+                + "P=$(ss -tulnHpe 2>/dev/null)\n"
+                + "echo @@port; echo \"$P\"\n"
+                + "echo @@cgroup; C=/sys/fs/cgroup; [ -d $C/unified ] && C=$C/unified\n"
+                + "set --; for i in $(echo \"$P\" | grep -o 'cgroup:unreachable:[0-9a-f]*' | cut -d: -f3 | sort -u); do"
+                + " set -- \"$@\" -o -inum $((0x$i)); done\n"
+                + "[ $# -gt 0 ] && { shift; find $C -type d \\( \"$@\" \\) -printf '%i %P\\n' 2>/dev/null; }\n"
+                + "echo @@pm2; for f in \"${PM2_HOME:-$HOME/.pm2}\"/pids/*.pid; do"
+                + " [ -r \"$f\" ] && echo \"$(cat \"$f\") $(basename \"$f\" .pid)\"; done\n"
+                + "echo @@docker; docker ps --format '{{.ID}}\\t{{.Names}}\\t{{.Ports}}' 2>/dev/null\n"
+                + "D=$({ cat /etc/nginx/nginx.conf /etc/nginx/conf.d/*.conf /etc/nginx/sites-enabled/* | sed 's/#.*//'"
+                + " | tr '\\n{};' ' \\n\\n\\n' | sed -n 's/^[[:space:]]*server_name[[:space:]]*//p'\n"
+                + "cat /etc/apache2/sites-enabled/* | sed -n 's/^[[:space:]]*Server\\(Name\\|Alias\\)[[:space:]]*//Ip'\n"
+                + "sed -n 's/^\\([^[:space:]({@#][^{]*\\){[[:space:]]*$/\\1/p' /etc/caddy/Caddyfile; } 2>/dev/null"
+                + " | tr ' \\t,' '\\n\\n\\n' | sed 's#^https\\{0,1\\}://##; s#[:/].*##'"
+                + " | grep -xE '[A-Za-z0-9][A-Za-z0-9.-]*\\.[A-Za-z]{2,}' | sort -u)\n"
+                + "A=$(echo \"$P\" | awk '$1==\"tcp\" && $5 ~ /:443$/ {print $5; exit}')\n"
+                + "case \"$A\" in '*:443'|0.0.0.0:443|'[::]:443') A=127.0.0.1:443;; esac\n"
+                + "ssl() { e=; if [ -n \"$A\" ]; then if command -v openssl >/dev/null; then"
+                + " e=$(timeout 4 openssl s_client -connect \"$A\" -servername \"$1\" </dev/null 2>/dev/null"
+                + " | openssl x509 -noout -enddate -checkhost \"$1\" 2>/dev/null | tr '\\n' ' '); else e='?'; fi; fi; echo \"$1|$e\"; }\n"
+                + "echo @@domain; n=0; for d in $D; do ssl \"$d\" & n=$((n+1)); [ $((n%4)) = 0 ] && wait; done; wait\n"
+                + "echo @@selesai\n";
+    }
+
     /** Password dikirim lewat stdin. Menjawab @@oke kalau password benar, lalu mini PC mati sedetik kemudian. */
     public static String nyalakanUlang() {
         return AWAL + "sudo -k -S -p '' sh -c 'echo @@oke; (sleep 1; systemctl reboot) >/dev/null 2>&1 &' 2>&1";

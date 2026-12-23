@@ -22,11 +22,11 @@ class LayananView extends LinearLayout {
     private final Activity a;
     private final String id, user, mode;
 
-    private interface Tugas<T> {
+    interface Tugas<T> {
         T kerjakan(Ssh s) throws IOException;
     }
 
-    private interface Hasil<T> {
+    interface Hasil<T> {
         void terima(T t);
     }
 
@@ -40,6 +40,11 @@ class LayananView extends LinearLayout {
     }
 
     private <T> void jalankan(Tugas<T> t, Hasil<T> h) {
+        jalankan(a, id, t, h, e -> kabar("Tidak bisa tersambung", String.valueOf(e.getMessage())));
+    }
+
+    /** Menjalankan perintah SSH di latar, lalu menyerahkan hasilnya ke layar kalau layarnya masih ada. */
+    static <T> void jalankan(Activity a, String id, Tugas<T> t, Hasil<T> h, Hasil<IOException> gagal) {
         App app = App.dari(a);
         app.latar(() -> {
             try {
@@ -51,7 +56,7 @@ class LayananView extends LinearLayout {
                 });
             } catch (IOException e) {
                 a.runOnUiThread(() -> {
-                    if (!a.isDestroyed()) kabar("Tidak bisa tersambung", String.valueOf(e.getMessage()));
+                    if (!a.isDestroyed()) gagal.terima(e);
                 });
             }
         });

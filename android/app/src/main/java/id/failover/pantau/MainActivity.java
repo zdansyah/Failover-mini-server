@@ -23,6 +23,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import id.failover.pantau.core.SshGagal;
 import id.failover.pantau.core.Status;
 
 /** Layar utama dengan empat halaman: Beranda, Perangkat, Riwayat, Pengaturan. */
@@ -181,11 +182,13 @@ public class MainActivity extends Layar {
                 buka(BERANDA);
                 return;
             }
-            boolean offline = false;
+            boolean offline = false, takTerjangkau = false;
             Set<String> nama = new LinkedHashSet<>();
             boolean cadangan = false;
             for (Pantauan t : semua) {
                 offline |= t.keadaan == Pantauan.Keadaan.OFFLINE;
+                takTerjangkau |= t.keadaan == Pantauan.Keadaan.OFFLINE && t.galat instanceof SshGagal
+                        && ((SshGagal) t.galat).sebab == SshGagal.Sebab.TIDAK_TERJANGKAU;
                 cadangan |= t.pakaiCadangan();
                 if (!t.internet().isEmpty()) nama.add(t.internet());
             }
@@ -203,7 +206,7 @@ public class MainActivity extends Layar {
                 b.addView(n);
                 rinci.addView(b, Ui.lebar(this, 8));
             }
-            tailscale.setVisibility(offline && !adaVpn() ? View.VISIBLE : View.GONE);
+            tailscale.setVisibility(takTerjangkau && !adaVpn() ? View.VISIBLE : View.GONE);
             baru.setVisibility(kejadianTerbaru() > App.dari(this).pref().getLong("dilihat", 0) ? View.VISIBLE : View.GONE);
             for (KartuPc k : kartu) k.segarkan();
         };

@@ -149,6 +149,7 @@ public class TampilanTest {
         isiData();
         ada(d, "3 hari 14 jam");
         potret(d, "5-detail" + akhiran);
+        ada(d, "Port dan domain");
         d.tab(1);
         ada(d, "Failover");
         potret(d, "9-layanan" + akhiran);
@@ -157,6 +158,13 @@ public class TampilanTest {
         ada(ssh, "/dev/sda2");
         potret(ssh, "10-ssh" + akhiran);
         potret(buka(UbahActivity.class).get(), "6-ubah" + akhiran);
+        PortActivity port = buka(PortActivity.class).get();
+        port.tampil(id.failover.pantau.core.InfoPort.baca(id.failover.pantau.core.InfoPortTest.contoh()));
+        ada(port, "toko.contoh.id");
+        ada(port, "SSL habis");
+        ada(port, "web-toko");
+        ada(port, "Hanya di dalam mini PC");
+        potret(port, "12-port" + akhiran);
     }
 
     @Test
@@ -217,6 +225,15 @@ public class TampilanTest {
     }
 
     @Test
+    public void barisPortMembukaLayarPort() {
+        DetailActivity d = buka(DetailActivity.class).get();
+        isiData();
+        sentuh(d, "Port dan domain");
+        assertEquals(PortActivity.class.getName(),
+                Shadows.shadowOf(d).getNextStartedActivity().getComponent().getClassName());
+    }
+
+    @Test
     public void passwordDisensor() {
         java.util.List<View> kolom = new java.util.ArrayList<>();
         kumpulkan(buka(UbahActivity.class).get().getWindow().getDecorView(), kolom);
@@ -261,6 +278,10 @@ public class TampilanTest {
         ada(m, "Tidak terjangkau");
         ada(m, "Tailscale di HP belum nyala");
         potret(m, "7-offline");
+        t.galat = new id.failover.pantau.core.SshGagal(id.failover.pantau.core.SshGagal.Sebab.LOGIN_DITOLAK, "x", null);
+        app.kabari();
+        ada(m, "Login ditolak");
+        org.junit.Assert.assertNull(cari(m.getWindow().getDecorView(), "Tailscale di HP belum nyala"));
     }
 
     @Test
