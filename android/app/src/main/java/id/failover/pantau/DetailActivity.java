@@ -30,7 +30,8 @@ public class DetailActivity extends Layar {
     private Pantauan t;
     private TextView keadaan, nyala, internet, masalah, judulGrafik;
     private View titik;
-    private LinearLayout pil, resource, layanan;
+    private LinearLayout pil, resource, layanan, hidup;
+    private View sambungLagi;
     private final Cincin[] cincin = new Cincin[4];
     private Grafik grafik;
     private int dipilih;
@@ -78,6 +79,16 @@ public class DetailActivity extends Layar {
         masalah = Ui.teks(this, "", 14, R.color.merah_tua);
         masalah.setGravity(Gravity.CENTER);
         isi.addView(masalah, Ui.lebar(this, 12));
+
+        sambungLagi = Ui.tombol(this, "Sambungkan lagi", true, v -> ubah());
+        isi.addView(sambungLagi, Ui.lebar(this, 16));
+
+        // semua di bawah ini butuh mini PC yang menjawab
+        hidup = Ui.kolom(this);
+        hidup.setClipChildren(false);
+        isi.setClipChildren(false);
+        isi.addView(hidup, Ui.lebar(this, 0));
+        isi = hidup;
 
         LinearLayout aksi = new LinearLayout(this);
         aksi.setClipChildren(false);
@@ -199,9 +210,23 @@ public class DetailActivity extends Layar {
         pil.setBackground(Ui.kotak(this, on ? R.color.hijau_muda : off ? R.color.merah_muda : R.color.ubin, 12));
         Status s = t.status;
         nyala.setText(s == null || !on || s.nyalaDetik < 0 ? "" : Ui.lama(s.nyalaDetik));
+        // tanpa lama nyala, status diletakkan di tengah supaya tidak berat sebelah
+        boolean sendiri = nyala.length() == 0;
+        nyala.setVisibility(sendiri ? View.GONE : View.VISIBLE);
+        pil.setGravity(sendiri ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams pp = (LinearLayout.LayoutParams) pil.getLayoutParams();
+        pp.width = sendiri ? 0 : Ui.PAS;
+        pp.weight = sendiri ? 1 : 0;
+        pil.setLayoutParams(pp);
+        View ringkas = (View) pil.getParent();
+        ringkas.setPadding(ringkas.getPaddingLeft(), ringkas.getPaddingTop(), Ui.dp(this, sendiri ? 6 : 16),
+                ringkas.getPaddingBottom());
+        hidup.setVisibility(off ? View.GONE : View.VISIBLE);
+        sambungLagi.setVisibility(t.perluSambungLagi() ? View.VISIBLE : View.GONE);
         nyala.setContentDescription("Sudah nyala " + nyala.getText());
         String m = t.masalah();
         masalah.setText(m);
+        masalah.setTextColor(getColor(KartuPc.warnaMasalah(t)));
         masalah.setVisibility(m.isEmpty() ? View.GONE : View.VISIBLE);
         ((View) internet.getParent().getParent()).setVisibility(t.internet().isEmpty() ? View.GONE : View.VISIBLE);
         KartuPc.warnaiInternet(t, internet);
@@ -210,7 +235,6 @@ public class DetailActivity extends Layar {
                 : dipilih == 2 ? x -> x.disk : x -> x.suhu;
         grafik.isi(t.sampel, u, WARNA[dipilih], dipilih == 3 ? "°" : "%");
         if (s == null) return;
-        resource.setAlpha(on ? 1 : 0.4f);
         int[] n = {s.cpu, s.ram, s.disk, s.suhu};
         for (int i = 0; i < 4; i++) cincin[i].isi(n[i]);
         boolean jalan = s.failoverTerpasang && s.serviceAktif;
@@ -222,10 +246,14 @@ public class DetailActivity extends Layar {
         startActivity(new Intent(this, DaftarActivity.class).putExtra("id", t.p.id).putExtra("mode", mode));
     }
 
+    private void ubah() {
+        startActivity(new Intent(this, UbahActivity.class).putExtra("id", t.p.id));
+    }
+
     private void menu(View jangkar) {
         PopupMenu m = new PopupMenu(this, jangkar);
         m.getMenu().add("Ubah").setOnMenuItemClickListener(x -> {
-            startActivity(new Intent(this, UbahActivity.class).putExtra("id", t.p.id));
+            ubah();
             return true;
         });
         m.getMenu().add("Restart failover (lihat caranya)").setOnMenuItemClickListener(x -> {

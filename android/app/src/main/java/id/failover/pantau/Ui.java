@@ -116,6 +116,16 @@ final class Ui {
                 : Typeface.create("sans-serif-medium", Typeface.NORMAL);
     }
 
+    /** Perintah untuk diketik di mini PC, bisa disalin. */
+    static TextView perintah(Context c, String isi) {
+        TextView t = teks(c, isi, 14, R.color.tinta);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setTextIsSelectable(true);
+        t.setBackground(kotak(c, R.color.ubin, 12));
+        t.setPadding(dp(c, 14), dp(c, 11), dp(c, 14), dp(c, 11));
+        return t;
+    }
+
     static ImageView ikon(Context c, int gambar, int warna) {
         ImageView i = new ImageView(c);
         i.setImageResource(gambar);

@@ -63,13 +63,14 @@ class RiwayatView extends LinearLayout {
         Context c = getContext();
         LinearLayout k = Ui.panel(c);
         Status s = t.status;
-        String judul, isi;
+        String judul, isi, perintah = null;
         if (s == null) {
             judul = t.keadaan == Pantauan.Keadaan.OFFLINE ? t.namaKeadaan() : "Memuat…";
             isi = t.masalah();
         } else if (s.riwayatDitolak) {
             judul = "Belum boleh membaca log";
-            isi = "Jalankan di mini PC:\n\nsudo usermod -aG adm " + t.p.user + "\n\nRiwayatnya muncul sendiri setelah itu.";
+            isi = "Jalankan di mini PC, nanti riwayatnya muncul sendiri.";
+            perintah = "sudo usermod -aG adm " + t.p.user;
         } else {
             judul = "Belum ada riwayat";
             isi = s.failoverTerpasang ? "Internet belum pernah pindah." : "Failover belum dipasang di mini PC ini.";
@@ -80,6 +81,7 @@ class RiwayatView extends LinearLayout {
             x.setTextIsSelectable(true);
             k.addView(x, Ui.lebar(c, 6));
         }
+        if (perintah != null) k.addView(Ui.perintah(c, perintah), Ui.lebar(c, 12));
         addView(k);
     }
 

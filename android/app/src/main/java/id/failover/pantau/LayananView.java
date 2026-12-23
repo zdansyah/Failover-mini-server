@@ -72,6 +72,11 @@ class LayananView extends LinearLayout {
         else jalankan(s -> Layanan.bacaPm2(s.jalankan(Perintah.pm2(), 20000)), this::tampil);
     }
 
+    private void kabar(String judul, String teks, String perintah) {
+        kabar(judul, teks);
+        addView(Ui.perintah(a, perintah), Ui.lebar(a, 12));
+    }
+
     private void kabar(String judul, String teks) {
         removeAllViews();
         if (judul != null) addView(Ui.judul(a, judul, 16));
@@ -87,13 +92,12 @@ class LayananView extends LinearLayout {
                         + (docker() ? "." : " untuk user " + user + "."));
                 return;
             case TIDAK_JALAN:
-                kabar(mode + " tidak jalan", docker() ? "Service Docker mati. Nyalakan di mini PC: sudo systemctl start docker"
-                        : "PM2 terpasang, tapi belum menjalankan app apa pun untuk user " + user + ".");
+                if (docker()) kabar("Docker tidak jalan", "Nyalakan di mini PC:", "sudo systemctl start docker");
+                else kabar("PM2 tidak jalan", "Belum ada app yang dijalankan user " + user + ".");
                 return;
             case DITOLAK:
-                kabar("Belum boleh mengatur Docker", "User " + user + " belum masuk grup docker. Jalankan di mini PC:\n\n"
-                        + "sudo usermod -aG docker " + user + "\n\nLalu tunggu sebentar dan tekan Muat ulang. "
-                        + "Grup docker setara akses root, jadi berikan ke user kamu sendiri saja.");
+                kabar("Belum boleh mengatur Docker", "Jalankan di mini PC. Akses ini setara root, jadi untuk user kamu sendiri saja.",
+                        "sudo usermod -aG docker " + user);
                 return;
             case LAIN:
                 kabar("Ada masalah di " + mode, d.pesan);

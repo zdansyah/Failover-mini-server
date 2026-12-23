@@ -151,7 +151,7 @@ public class MainActivity extends Layar {
             return null;
         }
         LinearLayout hero = hero(isi);
-        TextView namaInternet = hero.findViewWithTag("nama"), ket = hero.findViewWithTag("ket");
+        TextView label = hero.findViewWithTag("label"), namaInternet = hero.findViewWithTag("nama"), ket = hero.findViewWithTag("ket");
         LinearLayout rinci = hero.findViewWithTag("rinci");
         ImageView panah = hero.findViewWithTag("panah");
 
@@ -184,19 +184,28 @@ public class MainActivity extends Layar {
             }
             boolean offline = false, takTerjangkau = false;
             Set<String> nama = new LinkedHashSet<>();
-            boolean cadangan = false;
+            boolean cadangan = false, tanpaNama = false;
             for (Pantauan t : semua) {
                 offline |= t.keadaan == Pantauan.Keadaan.OFFLINE;
                 takTerjangkau |= t.keadaan == Pantauan.Keadaan.OFFLINE && t.galat instanceof SshGagal
                         && ((SshGagal) t.galat).sebab == SshGagal.Sebab.TIDAK_TERJANGKAU;
                 cadangan |= t.pakaiCadangan();
+                tanpaNama |= t.internetTanpaNama();
                 if (!t.internet().isEmpty()) nama.add(t.internet());
             }
-            namaInternet.setText(nama.isEmpty() ? offline ? "Tidak terhubung" : "Menyambung…" : String.join(" & ", nama));
-            ket.setText("Kuota sedang jalan");
-            ket.setVisibility(cadangan ? View.VISIBLE : View.GONE);
-            panah.setRotation(heroTerbuka ? 180 : 0);
-            rinci.setVisibility(heroTerbuka ? View.VISIBLE : View.GONE);
+            boolean satuIp = tanpaNama && nama.size() == 1;
+            label.setText(nama.isEmpty() ? "Internet" : "Internet aktif");
+            namaInternet.setText(nama.isEmpty() ? offline ? "Tidak terhubung" : "Menyambung…"
+                    : satuIp ? "Terhubung" : String.join(" & ", nama));
+            namaInternet.setTextSize(nama.size() > 1 ? 18 : 23);
+            ket.setText(cadangan ? "Kuota sedang jalan" : satuIp ? "Lewat " + nama.iterator().next() : "");
+            ket.setVisibility(ket.length() > 0 ? View.VISIBLE : View.GONE);
+            ((LatarHero) hero.getBackground()).nyala(!nama.isEmpty());
+            // rincian per mini PC hanya berguna kalau mini PC-nya lebih dari satu
+            boolean buka = heroTerbuka && semua.size() > 1;
+            panah.setVisibility(semua.size() > 1 ? View.VISIBLE : View.GONE);
+            panah.setRotation(buka ? 180 : 0);
+            rinci.setVisibility(buka ? View.VISIBLE : View.GONE);
             rinci.removeAllViews();
             for (Pantauan t : semua) {
                 LinearLayout b = Ui.baris(this);
@@ -217,39 +226,41 @@ public class MainActivity extends Layar {
         LinearLayout h = Ui.kolom(this);
         h.setBackground(new LatarHero(this));
         h.setElevation(Ui.dp(this, 4));
-        h.setPadding(Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20));
+        h.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
         LinearLayout b = Ui.baris(this);
         ImageView g = Ui.ikon(this, R.drawable.ic_bumi, R.color.putih);
         GradientDrawable bulat = new GradientDrawable();
         bulat.setShape(GradientDrawable.OVAL);
         bulat.setColor(0x44FFFFFF);
         g.setBackground(bulat);
-        int x = Ui.dp(this, 14);
+        int x = Ui.dp(this, 13);
         g.setPadding(x, x, x, x);
-        b.addView(g, Ui.ukuran(this, 62, 62, 0));
+        b.addView(g, Ui.ukuran(this, 54, 54, 0));
         LinearLayout t = Ui.kolom(this);
-        t.addView(Ui.teks(this, "Internet aktif", 15, R.color.putih));
-        LinearLayout n = Ui.baris(this);
+        TextView label = Ui.teks(this, "", 14, R.color.putih);
+        label.setTag("label");
+        t.addView(label);
         TextView nama = Ui.judul(this, "", 23);
         nama.setTextColor(getColor(R.color.putih));
         nama.setTag("nama");
-        n.addView(nama, new LinearLayout.LayoutParams(0, Ui.PAS, 1));
+        t.addView(nama);
         ImageView panah = Ui.ikon(this, R.drawable.ic_bawah, R.color.putih);
         panah.setTag("panah");
-        n.addView(panah, Ui.ukuran(this, 24, 24, 8));
-        t.addView(n);
         TextView ket = Ui.teks(this, "", 14, R.color.putih);
         ket.setTag("ket");
         t.addView(ket);
-        b.addView(t, Ui.bagi(this, 16));
+        b.addView(t, Ui.bagi(this, 14));
+        b.addView(panah, Ui.ukuran(this, 24, 24, 8));
         h.addView(b);
         LinearLayout rinci = Ui.kolom(this);
         rinci.setTag("rinci");
         h.addView(rinci, Ui.lebar(this, 8));
-        Ui.klik(h, v -> {
-            heroTerbuka = !heroTerbuka;
-            perbarui.run();
-        });
+        if (App.dari(this).pantauan().size() > 1) {
+            Ui.klik(h, v -> {
+                heroTerbuka = !heroTerbuka;
+                perbarui.run();
+            });
+        }
         isi.addView(h, Ui.lebar(this, 0));
         return h;
     }
@@ -435,14 +446,21 @@ public class MainActivity extends Layar {
         isi.addView(v, Ui.lebar(this, 18));
     }
 
-    /** Latar biru dengan lengkungan halus. */
+    /** Latar biru dengan lengkungan halus, atau abu-abu kalau tidak terhubung. */
     private static class LatarHero extends android.graphics.drawable.Drawable {
         private final android.graphics.Paint cat = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path bentuk = new android.graphics.Path(), ombak = new android.graphics.Path();
         private final float radius;
+        private boolean nyala = true;
 
         LatarHero(Context c) {
             radius = Ui.dp(c, 18);
+        }
+
+        void nyala(boolean baru) {
+            if (nyala == baru) return;
+            nyala = baru;
+            invalidateSelf();
         }
 
         @Override
@@ -451,8 +469,10 @@ public class MainActivity extends Layar {
             float w = b.width(), h = b.height();
             bentuk.rewind();
             bentuk.addRoundRect(0, 0, w, h, radius, radius, android.graphics.Path.Direction.CW);
-            cat.setShader(new android.graphics.LinearGradient(0, 0, w, h * 0.6f, 0xFF0A6CFF, 0xFF5B5CF0,
-                    android.graphics.Shader.TileMode.CLAMP));
+            // tanpa ini, warna transparan lengkungan dari gambar sebelumnya ikut memudarkan gradasinya
+            cat.setColor(0xFF000000);
+            cat.setShader(new android.graphics.LinearGradient(0, 0, w, h * 0.6f, nyala ? 0xFF0A6CFF : 0xFF5F6E88,
+                    nyala ? 0xFF5B5CF0 : 0xFF46526A, android.graphics.Shader.TileMode.CLAMP));
             k.drawPath(bentuk, cat);
             cat.setShader(null);
             cat.setColor(0x1FFFFFFF);

@@ -80,15 +80,18 @@ class KartuPc extends LinearLayout {
     void segarkan() {
         warnaiKeadaan(t, titik, keadaan);
         String n = t.internet();
-        internet.setVisibility(n.isEmpty() ? GONE : VISIBLE);
+        // alamat IP sudah ada di kartu Internet, di sini cuma bikin sesak
+        internet.setVisibility(n.isEmpty() || t.internetTanpaNama() ? GONE : VISIBLE);
         warnaiInternet(t, internet);
         String m = t.masalah();
         masalah.setText(m);
+        masalah.setTextColor(getContext().getColor(warnaMasalah(t)));
         masalah.setVisibility(m.isEmpty() ? GONE : VISIBLE);
         Status s = t.status;
-        ubin.setVisibility(s == null ? GONE : VISIBLE);
-        if (s == null) return;
-        ubin.setAlpha(t.keadaan == Pantauan.Keadaan.ONLINE ? 1 : 0.4f);
+        // angka lama tidak berguna saat mini PC tidak terjangkau
+        boolean ada = s != null && t.keadaan != Pantauan.Keadaan.OFFLINE;
+        ubin.setVisibility(ada ? VISIBLE : GONE);
+        if (!ada) return;
         cpu.isi(s.cpu, "%", 90);
         ram.isi(s.ram, "%", 90);
         disk.isi(s.disk, "%", 90);
@@ -101,6 +104,10 @@ class KartuPc extends LinearLayout {
         titik.setBackground(Ui.kotak(c, on ? R.color.hijau : off ? R.color.merah : R.color.redup, 6));
         teks.setText(t.namaKeadaan());
         teks.setTextColor(c.getColor(on ? R.color.hijau_tua : off ? R.color.merah_tua : R.color.redup));
+    }
+
+    static int warnaMasalah(Pantauan t) {
+        return t.keadaan == Pantauan.Keadaan.OFFLINE ? R.color.merah_tua : R.color.oranye_tua;
     }
 
     static void warnaiInternet(Pantauan t, TextView v) {

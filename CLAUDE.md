@@ -11,7 +11,7 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 ## Status
 - Sudah diuji di simulasi network namespace: internet utama putus, router utama mati total, rute terhapus paksa, dan balik ke utama. Pindah sekitar 25 detik, balik sekitar 60 detik.
 - Juga sudah diuji di simulasi: crash saat memakai cadangan, salah IP saat install, ping diblokir, cadangan tanpa internet, dan kabel mini PC dicabut.
-- Aplikasi Android sudah diuji di emulator (Android 11) lawan mini PC simulasi: pasang kunci lewat password, dashboard, deteksi pindah internet, Docker, PM2, layar SSH, layar port, tema, dan update 1.0 ke 1.1. Belum diuji di HP asli, lewat Tailscale, dan di mini PC asli. Restart mini PC baru diuji dengan perintah reboot tiruan.
+- Aplikasi Android sudah diuji di emulator (Android 11) lawan mini PC simulasi: pasang kunci lewat password, dashboard, deteksi pindah internet, Docker, PM2, layar SSH, layar port, tema, dan update sampai 1.2. Dashboard sudah jalan di HP dan mini PC asli pemilik lewat Tailscale (failover belum dipasang di sana). Layar lain belum diuji di HP asli. Restart mini PC baru diuji dengan perintah reboot tiruan.
 - Hanya mendukung satu modem cadangan (HiFi Air atau Orbit, bukan dua-duanya).
 - Belum diuji di Ubuntu asli: bagian `install` (systemd, systemd-resolved), `status`, `uninstall`, dan netplan.
 
@@ -21,6 +21,7 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 - Pengecekan rutin (`Perintah.status`) harus tetap ringan: cuma baca `/proc`, `/sys`, dan rute. Docker dan PM2 hanya dipanggil saat layarnya dibuka, dan PM2 tidak boleh dipanggil kalau daemonnya mati (perintah pm2 akan menyalakannya).
 - Layar port (`Perintah.port`, `InfoPort`) juga hanya dipanggil saat dibuka, tanpa sudo. Pemilik ingin tampilan tambahan tetap bersih dan simpel: satu nama dan satu keterangan pendek per baris, tanpa paragraf penjelasan.
 - Teks log di `failover.sh` dibaca oleh `Status.bacaRiwayat`. Kalau teksnya diubah, ubah juga di sana.
+- Tampilan gagal dan kosong ikut dipotret di `TampilanTest.semuaGagal`. Potret diambil setelah digambar beberapa kali, karena kartu Internet pernah memudar sejak gambar kedua dan tes lama tidak melihatnya.
 - Tes: `gradle :app:testDebugUnitTest`. Potret layar tersimpan di `android/app/build/potret`.
 - Kunci tanda tangan APK rilis tidak ada di repo. Pemilik menyimpannya di `kunci-server-monitor.zip`, minta file itu sebelum merakit versi baru dan ikuti `android/KUNCI-APK.md`. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
 

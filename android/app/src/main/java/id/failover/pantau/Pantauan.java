@@ -147,7 +147,7 @@ class Pantauan {
         switch (status.jalur) {
             case UTAMA: return "MyRepublic";
             case CADANGAN: return status.namaCadangan;
-            case LAIN: return "Lewat " + status.gateway;
+            case LAIN: return status.gateway.isEmpty() ? "Terhubung" : status.gateway;
             default: return "Tanpa internet";
         }
     }
@@ -156,23 +156,34 @@ class Pantauan {
         return keadaan != Keadaan.OFFLINE && status != null && status.jalur == Status.Jalur.CADANGAN;
     }
 
+    /** Internetnya jalan, tapi namanya tidak diketahui karena failover belum dipasang. */
+    boolean internetTanpaNama() {
+        return keadaan != Keadaan.OFFLINE && status != null && status.jalur == Status.Jalur.LAIN;
+    }
+
+    /** Perlu disambungkan lagi oleh pengguna, tidak akan pulih sendiri. */
+    boolean perluSambungLagi() {
+        SshGagal.Sebab b = keadaan == Keadaan.OFFLINE && galat instanceof SshGagal ? ((SshGagal) galat).sebab : null;
+        return b == SshGagal.Sebab.LOGIN_DITOLAK || b == SshGagal.Sebab.IDENTITAS_BERUBAH;
+    }
+
     /** Hal yang perlu diketahui pengguna, atau "". */
     String masalah() {
         if (keadaan == Keadaan.OFFLINE) {
             if (!(galat instanceof SshGagal)) return String.valueOf(galat.getMessage());
             switch (((SshGagal) galat).sebab) {
                 case LOGIN_DITOLAK:
-                    return "Kunci HP ini tidak dikenal mini PC. Buka Ubah, lalu sambungkan lagi pakai password.";
+                    return "Mini PC tidak mengenal HP ini. Sambungkan lagi pakai password.";
                 case IDENTITAS_BERUBAH:
-                    return "Yang menjawab bukan mini PC yang dulu disambungkan. Kalau habis install ulang Ubuntu, buka Ubah lalu sambungkan lagi.";
+                    return "Yang menjawab bukan mini PC yang dulu. Sambungkan lagi hanya kalau Ubuntu habis diinstall ulang.";
                 default:
                     return "Mini PC mati, internet rumah putus, atau Tailscale belum nyala.";
             }
         }
         if (status == null) return "";
-        if (!status.failoverTerpasang) return "Failover belum dipasang, jadi internet tidak pindah otomatis.";
-        if (!status.serviceAktif) return "Service failover mati, jadi internet tidak pindah otomatis.";
-        if (status.jalur == Status.Jalur.TIDAK_ADA) return "Mini PC ini tidak punya jalur internet.";
+        if (!status.failoverTerpasang) return "Failover belum dipasang";
+        if (!status.serviceAktif) return "Failover mati";
+        if (status.jalur == Status.Jalur.TIDAK_ADA) return "Mini PC tidak punya jalur internet";
         return "";
     }
 }

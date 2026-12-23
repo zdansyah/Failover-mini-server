@@ -55,7 +55,8 @@ public class PortActivity extends Layar {
 
     void tampil(InfoPort h) {
         if (h.tanpaSs) {
-            kabar("Port tidak bisa dibaca", "Program ss belum ada. Pasang di mini PC:\n\nsudo apt install iproute2");
+            kabar("Port tidak bisa dibaca", "Program ss belum ada. Pasang di mini PC:");
+            ((LinearLayout) isi.getChildAt(0)).addView(Ui.perintah(this, "sudo apt install iproute2"), Ui.lebar(this, 12));
             return;
         }
         if (h.port.isEmpty()) {

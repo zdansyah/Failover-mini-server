@@ -99,9 +99,17 @@ public class TampilanTest {
         return Robolectric.buildActivity(k, new Intent().putExtra("id", "1").putExtra("mode", "PM2")).setup();
     }
 
-    private void potret(Activity a, String nama) throws Exception {
+    private Bitmap potret(Activity a, String nama) throws Exception {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         View v = a.getWindow().getDecorView();
+        // digambar beberapa kali seperti di HP, karena ada cacat yang baru muncul di gambar kedua
+        for (int i = 0; i < 3; i++) {
+            gambarUlang(v);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            v.draw(new android.graphics.Canvas(Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888)));
+        }
+        gambarUlang(v);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
         int[] hasil = {-1};
         PixelCopy.request(a.getWindow(), b, x -> hasil[0] = x, new Handler(Looper.getMainLooper()));
@@ -111,6 +119,14 @@ public class TampilanTest {
         d.mkdirs();
         try (FileOutputStream o = new FileOutputStream(new File(d, nama + ".png"))) {
             b.compress(Bitmap.CompressFormat.PNG, 100, o);
+        }
+        return b;
+    }
+
+    private static void gambarUlang(View v) {
+        v.invalidate();
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) gambarUlang(((ViewGroup) v).getChildAt(i));
         }
     }
 
@@ -194,6 +210,8 @@ public class TampilanTest {
 
     /** Sentuhan sungguhan di tengah tulisan, seperti jari pengguna. */
     private static void sentuh(Activity a, String teks) {
+        // jari menyentuh layar yang sudah selesai disusun
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         View akar = a.getWindow().getDecorView();
         TextView t = cari(akar, teks);
         assertNotNull("tidak ada: " + teks, t);
@@ -293,5 +311,109 @@ public class TampilanTest {
         ada(m, "Belum ada mini PC");
         potret(m, "8-kosong");
         assertTrue(app.daftar().isEmpty());
+    }
+
+    // ---- tampilan gagal, di ukuran HP pemilik (360dp) ----
+
+    private static id.failover.pantau.core.SshGagal gagal(id.failover.pantau.core.SshGagal.Sebab b) {
+        return new id.failover.pantau.core.SshGagal(b, "Tidak ada jawaban dari 100.101.10.1.", null);
+    }
+
+    private void semuaGagal(String akhiran) throws Exception {
+        app.hapus("2");
+        app.pantauan("1").p.nama = "MINI PC";
+        for (Pantauan t : app.pantauan()) t.berhenti();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Pantauan t = app.pantauan("1");
+        MainActivity m = buka(MainActivity.class).get();
+        t.berhenti();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        t.keadaan = Pantauan.Keadaan.MENYAMBUNG;
+        t.status = null;
+        t.galat = null;
+        app.kabari();
+        potret(m, "g1-menyambung" + akhiran);
+        m.buka(MainActivity.RIWAYAT);
+        potret(m, "g2-riwayat-memuat" + akhiran);
+
+        // persis keadaan HP pemilik: failover belum dipasang
+        t.terima(Status.baca(keluaran(false, 9, 5, 46, 3, 100).replaceAll("(?s)@@conf.*@@rute", "@@conf\n@@rute")
+                .replace("192.168.1.1 ", "192.168.1.2 ").replace("active\n", "inactive\n").replaceAll("(?s)@@riwayat.*", "@@riwayat\n"), null));
+        app.kabari();
+        potret(m, "g3-riwayat-belum" + akhiran);
+        m.buka(MainActivity.BERANDA);
+        ada(m, "Terhubung");
+        ada(m, "Lewat 192.168.1.2");
+        // kartu Internet harus biru pekat walau sudah digambar berkali-kali, dulu memudar sejak gambar kedua
+        Bitmap b = potret(m, "g4-tanpa-failover" + akhiran);
+        View hero = (View) cari(m.getWindow().getDecorView(), "Terhubung").getParent().getParent().getParent();
+        int[] letak = new int[2];
+        hero.getLocationInWindow(letak);
+        int warna = b.getPixel(letak[0] + 12, letak[1] + hero.getHeight() / 2);
+        assertTrue(Integer.toHexString(warna), android.graphics.Color.blue(warna) > 230 && android.graphics.Color.red(warna) < 60);
+        DetailActivity d = buka(DetailActivity.class).get();
+        t.berhenti();
+        potret(d, "g5-detail-tanpa-failover" + akhiran);
+
+        id.failover.pantau.core.SshGagal.Sebab[] sebab = {id.failover.pantau.core.SshGagal.Sebab.TIDAK_TERJANGKAU,
+                id.failover.pantau.core.SshGagal.Sebab.LOGIN_DITOLAK, id.failover.pantau.core.SshGagal.Sebab.IDENTITAS_BERUBAH};
+        t.keadaan = Pantauan.Keadaan.OFFLINE;
+        for (int i = 0; i < 3; i++) {
+            t.galat = gagal(sebab[i]);
+            app.kabari();
+            potret(m, "g" + (6 + i) + "-" + sebab[i].name().toLowerCase(java.util.Locale.ROOT) + akhiran);
+        }
+        t.galat = gagal(sebab[0]);
+        app.kabari();
+        potret(d, "g9-detail-offline" + akhiran);
+        org.junit.Assert.assertNull(cari(d.getWindow().getDecorView(), "Docker"));
+        org.junit.Assert.assertNull(cari(d.getWindow().getDecorView(), "Sambungkan lagi"));
+        t.galat = gagal(sebab[1]);
+        app.kabari();
+        ada(d, "Sambungkan lagi");
+        potret(d, "gg-detail-ditolak" + akhiran);
+        t.status = null;
+        app.kabari();
+        potret(m, "ga-offline-dari-awal" + akhiran);
+        potret(d, "gb-detail-dari-awal" + akhiran);
+
+        Layanan.Masalah[] mas = {Layanan.Masalah.BELUM_TERPASANG, Layanan.Masalah.DITOLAK, Layanan.Masalah.LAIN};
+        for (int i = 0; i < 3; i++) {
+            DaftarActivity a = buka(DaftarActivity.class).get();
+            LayananView v = new LayananView(a, t, LayananView.DOCKER);
+            LinearLayout isi = Ui.layar(a, "Docker MINI PC", false, null);
+            LinearLayout k = Ui.panel(a);
+            k.addView(v);
+            isi.addView(k);
+            Layanan.Daftar x = new Layanan.Daftar();
+            x.masalah = mas[i];
+            x.pesan = "Error response from daemon: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": context deadline exceeded";
+            v.tampil(x);
+            potret(a, "gc" + i + "-docker" + akhiran);
+        }
+        PortActivity port = buka(PortActivity.class).get();
+        potret(port, "gd-port-gagal" + akhiran);
+        port.tampil(id.failover.pantau.core.InfoPort.baca("@@tidakada\n"));
+        potret(port, "ge-port-tanpa-ss" + akhiran);
+        UbahActivity u = buka(UbahActivity.class).get();
+        java.util.List<View> kolom = new java.util.ArrayList<>();
+        kumpulkan(u.getWindow().getDecorView(), kolom);
+        ((TextView) kolom.get(1)).setText("100 101");
+        cari(u.getWindow().getDecorView(), "Sambungkan").performClick();
+        potret(u, "gf-form-salah" + akhiran);
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w360dp-h800dp-xhdpi")
+    public void gagalTerang() throws Exception {
+        semuaGagal("-terang");
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w360dp-h800dp-xhdpi")
+    public void gagalGelap() throws Exception {
+        app.pref().edit().putString("tema", Layar.GELAP).commit();
+        semuaGagal("-gelap");
     }
 }
