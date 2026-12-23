@@ -79,6 +79,8 @@ Merakit APK sendiri (butuh JDK 17+, Gradle 8.14, dan Android SDK 35):
 cd android && gradle assembleDebug
 ```
 
+Untuk versi yang bisa menimpa aplikasi lama, ikuti [`android/KUNCI-APK.md`](android/KUNCI-APK.md).
+
 ## Batasan
 
 - Koneksi yang sedang jalan putus sebentar saat pindah.
