@@ -185,6 +185,23 @@ public class TampilanTest {
     }
 
     @Test
+    public void passwordDisensor() {
+        java.util.List<View> kolom = new java.util.ArrayList<>();
+        kumpulkan(buka(UbahActivity.class).get().getWindow().getDecorView(), kolom);
+        assertEquals(5, kolom.size());
+        android.widget.EditText sandi = (android.widget.EditText) kolom.get(4);
+        sandi.setText("rahasia");
+        assertTrue(sandi.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod);
+    }
+
+    private static void kumpulkan(View v, java.util.List<View> hasil) {
+        if (v instanceof android.widget.EditText) hasil.add(v);
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) kumpulkan(((ViewGroup) v).getChildAt(i), hasil);
+        }
+    }
+
+    @Test
     public void daftarPm2() throws Exception {
         DaftarActivity a = buka(DaftarActivity.class).get();
         LayananView v = new LayananView(a, app.pantauan("1"), LayananView.PM2);

@@ -68,7 +68,6 @@ public class UbahActivity extends Layar {
         e.setId(View.generateViewId());
         t.setLabelFor(e.getId());
         e.setInputType(jenis);
-        e.setSingleLine();
         e.setTypeface(android.graphics.Typeface.DEFAULT);
         e.setHint(contoh);
         e.setTextSize(17);
