@@ -81,6 +81,22 @@ public class StatusTest {
     }
 
     @Test
+    public void grupBaruTerdeteksi() {
+        assertFalse(baca("@@grup\nbudi adm\nadm budi\n").grupBasi);
+        assertTrue(baca("@@grup\nbudi adm\nbudi adm docker\n").grupBasi);
+        assertFalse(baca("").grupBasi);
+    }
+
+    @Test
+    public void dockerBermasalah() {
+        Layanan.Daftar d = Layanan.bacaDocker(new Ssh.Hasil("a\trunning\tUp 1 hour (unhealthy)\tx\nb\trestarting\tRestarting (1)\tx\n"
+                + "c\trunning\tUp 1 hour (healthy)\tx\n", 0));
+        assertTrue(d.isi.get(0).bermasalah);
+        assertTrue(d.isi.get(1).bermasalah);
+        assertFalse(d.isi.get(2).bermasalah);
+    }
+
+    @Test
     public void docker() {
         Layanan.Daftar d = Layanan.bacaDocker(new Ssh.Hasil("web\trunning\tUp 2 hours\tnginx:1\nlama\texited\tExited (0)\tnginx:1\n", 0));
         assertEquals(2, d.isi.size());

@@ -21,6 +21,8 @@ public class Layanan {
     /** Nomor app PM2, -1 untuk Docker. */
     public int id = -1;
     public boolean jalan;
+    /** Jalan, tapi healthcheck-nya gagal atau terus-menerus restart. */
+    public boolean bermasalah;
     public String keterangan = "";
 
     public static Daftar bacaDocker(Ssh.Hasil h) {
@@ -42,7 +44,8 @@ public class Layanan {
             if (k.length < 4) continue;
             Layanan l = new Layanan();
             l.nama = k[0];
-            l.jalan = k[1].equals("running");
+            l.jalan = k[1].equals("running") || k[1].equals("restarting");
+            l.bermasalah = k[1].equals("restarting") || k[2].contains("(unhealthy)");
             l.keterangan = k[3] + "\n" + k[2];
             d.isi.add(l);
         }

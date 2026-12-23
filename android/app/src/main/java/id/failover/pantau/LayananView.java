@@ -87,7 +87,7 @@ class LayananView extends LinearLayout {
                 return;
             case DITOLAK:
                 kabar("Belum boleh mengatur Docker", "User " + user + " belum masuk grup docker. Jalankan di mini PC:\n\n"
-                        + "sudo usermod -aG docker " + user + "\n\nLalu tutup dan buka lagi aplikasi ini. "
+                        + "sudo usermod -aG docker " + user + "\n\nLalu tunggu sebentar dan tekan Muat ulang. "
                         + "Grup docker setara akses root, jadi berikan ke user kamu sendiri saja.");
                 return;
             case LAIN:
@@ -111,7 +111,8 @@ class LayananView extends LinearLayout {
             LinearLayout atas = Ui.baris(a);
             atas.addView(Ui.judul(a, l.nama, 16), Ui.bagi(a, 0));
             TextView s = Ui.teks(a, "", 13, R.color.tinta);
-            Ui.pil(s, l.jalan ? "Jalan" : "Mati", l.jalan ? R.color.hijau_muda : R.color.merah_muda,
+            if (l.bermasalah) Ui.pil(s, "Bermasalah", R.color.oranye_muda, R.color.oranye_tua);
+            else Ui.pil(s, l.jalan ? "Jalan" : "Mati", l.jalan ? R.color.hijau_muda : R.color.merah_muda,
                     l.jalan ? R.color.hijau_tua : R.color.merah_tua);
             atas.addView(s, Ui.ukuran(a, Ui.PAS, Ui.PAS, 8));
             addView(atas);

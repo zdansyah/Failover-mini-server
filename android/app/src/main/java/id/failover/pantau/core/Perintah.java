@@ -16,6 +16,8 @@ public final class Perintah {
                 + "echo @@conf; cat /etc/failover.conf 2>/dev/null\n"
                 + "echo @@rute; ip -4 route show default\n"
                 + "echo @@service; systemctl is-active failover 2>/dev/null\n"
+                // baris pertama grup sesi ini, baris kedua grup menurut /etc/group
+                + "echo @@grup; id -nG; id -nG \"$(id -un)\"\n"
                 + "echo @@mem; grep -E '^Mem(Total|Available):' /proc/meminfo\n"
                 + "echo @@cpu; head -n1 /proc/stat\n"
                 + "echo @@nyala; cat /proc/uptime\n"
@@ -47,8 +49,10 @@ public final class Perintah {
      * Kalau daemon PM2 mati jangan dipanggil, karena perintah pm2 apa pun akan menyalakannya.
      */
     private static final String CARI_PM2 = AWAL
-            + "B=$(command -v pm2) || for d in \"$HOME\"/.nvm/versions/node/*/bin \"$HOME/.local/bin\""
-            + " \"$HOME/.npm-global/bin\" \"$HOME/.local/share/pnpm\" \"$HOME/.bun/bin\"; do"
+            + "B=$(command -v pm2) || for d in \"${NVM_DIR:-$HOME/.nvm}\"/versions/node/*/bin"
+            + " \"$HOME\"/.config/nvm/versions/node/*/bin \"$HOME\"/.local/share/fnm/node-versions/*/installation/bin"
+            + " \"$HOME\"/.fnm/node-versions/*/installation/bin \"$HOME/.volta/bin\" \"$HOME/n/bin\" /snap/bin"
+            + " \"$HOME/.local/bin\" \"$HOME/.npm-global/bin\" \"$HOME/.local/share/pnpm\" \"$HOME/.bun/bin\"; do"
             + " [ -x \"$d/pm2\" ] && B=\"$d/pm2\"; done\n"
             + "[ -n \"$B\" ] || { echo @@tidakada; exit 0; }\n"
             + "PATH=\"$(dirname \"$B\"):$PATH\"\n"

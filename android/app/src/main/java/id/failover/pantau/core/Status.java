@@ -1,10 +1,13 @@
 package id.failover.pantau.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Keadaan satu mini PC, hasil membaca keluaran Perintah.status(). */
 public class Status {
@@ -39,6 +42,9 @@ public class Status {
     /** User SSH tidak boleh membaca log sistem. */
     public boolean riwayatDitolak;
 
+    /** User baru dimasukkan ke grup (misalnya docker), tapi sesi SSH ini dibuka sebelum itu. */
+    public boolean grupBasi;
+
     long cpuTotal, cpuSantai;
 
     public static Status baca(String keluaran, Status sebelumnya) {
@@ -51,6 +57,8 @@ public class Status {
         Status s = new Status();
         s.bacaJalur(ambil(bagian, "conf"), ambil(bagian, "rute"));
         s.serviceAktif = ambil(bagian, "service").contains("active");
+        List<String> grup = ambil(bagian, "grup");
+        s.grupBasi = grup.size() == 2 && !kata(grup.get(0)).equals(kata(grup.get(1)));
         s.bacaMem(ambil(bagian, "mem"));
         s.bacaCpu(ambil(bagian, "cpu"), sebelumnya);
         s.bacaSuhu(ambil(bagian, "suhu"));
@@ -66,6 +74,10 @@ public class Status {
     private static List<String> ambil(Map<String, List<String>> m, String k) {
         List<String> v = m.get(k);
         return v == null ? Collections.<String>emptyList() : v;
+    }
+
+    private static Set<String> kata(String s) {
+        return new HashSet<>(Arrays.asList(s.split("\\s+")));
     }
 
     private static double angka(String s, double gagal) {

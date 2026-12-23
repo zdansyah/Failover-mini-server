@@ -69,7 +69,7 @@ class RiwayatView extends LinearLayout {
             isi = t.masalah();
         } else if (s.riwayatDitolak) {
             judul = "Belum boleh membaca log";
-            isi = "Jalankan di mini PC:\n\nsudo usermod -aG adm " + t.p.user + "\n\nLalu tutup dan buka lagi aplikasi ini.";
+            isi = "Jalankan di mini PC:\n\nsudo usermod -aG adm " + t.p.user + "\n\nRiwayatnya muncul sendiri setelah itu.";
         } else {
             judul = "Belum ada riwayat";
             isi = s.failoverTerpasang ? "Internet belum pernah pindah." : "Failover belum dipasang di mini PC ini.";

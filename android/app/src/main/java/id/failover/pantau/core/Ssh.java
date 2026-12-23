@@ -59,14 +59,26 @@ public class Ssh {
 
     /** @param masukan dikirim ke stdin, dipakai untuk password supaya tidak terlihat di daftar proses */
     public Hasil jalankan(String skrip, String masukan, int batasMs) throws SshGagal {
-        Session s = sambung();
+        Session s = null;
         ChannelExec ch = null;
         try {
-            ch = (ChannelExec) s.openChannel("exec");
-            ch.setCommand("sh -c " + Perintah.kutip(skrip));
-            ch.setInputStream(new ByteArrayInputStream(masukan.getBytes(StandardCharsets.UTF_8)));
-            InputStream masuk = ch.getInputStream();
-            ch.connect(SAMBUNG_MS);
+            InputStream masuk;
+            for (int coba = 0; ; coba++) {
+                s = sambung();
+                try {
+                    ch = (ChannelExec) s.openChannel("exec");
+                    ch.setCommand("sh -c " + Perintah.kutip(skrip));
+                    ch.setInputStream(new ByteArrayInputStream(masukan.getBytes(StandardCharsets.UTF_8)));
+                    masuk = ch.getInputStream();
+                    ch.connect(SAMBUNG_MS);
+                    break;
+                } catch (JSchException e) {
+                    // Koneksi lama ternyata sudah mati, misalnya HP pindah dari WiFi ke data seluler.
+                    // Perintahnya belum terkirim, jadi aman diulang sekali. Setelah terkirim tidak pernah diulang.
+                    if (coba > 0) throw e;
+                    tutup();
+                }
+            }
 
             ByteArrayOutputStream isi = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];

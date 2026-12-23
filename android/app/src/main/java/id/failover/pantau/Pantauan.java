@@ -84,6 +84,7 @@ class Pantauan {
         public void run() {
             Status s = null;
             int gagal = 0;
+            boolean grupSudahDiulang = false;
             long riwayatTerakhir = 0;
             try {
                 while (jalan) {
@@ -92,6 +93,13 @@ class Pantauan {
                         boolean riwayat = System.nanoTime() - riwayatTerakhir > 30_000_000_000L || riwayatTerakhir == 0;
                         Status baru = Status.baca(app.ssh(p)
                                 .jalankan(Perintah.status(riwayat), 15000).keluaran, s);
+                        if (baru.grupBasi && !grupSudahDiulang) {
+                            // grup Linux hanya dimuat saat login, jadi sambung ulang supaya berlaku
+                            grupSudahDiulang = true;
+                            app.ssh(p).tutup();
+                            continue;
+                        }
+                        if (!baru.grupBasi) grupSudahDiulang = false;
                         if (riwayat) riwayatTerakhir = System.nanoTime();
                         else if (s != null) baru.riwayat = s.riwayat;
                         // baru pindah jalur: baca riwayatnya di putaran berikut
