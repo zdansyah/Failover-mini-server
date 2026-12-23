@@ -22,7 +22,7 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 - Layar port (`Perintah.port`, `InfoPort`) juga hanya dipanggil saat dibuka, tanpa sudo. Pemilik ingin tampilan tambahan tetap bersih dan simpel: satu nama dan satu keterangan pendek per baris, tanpa paragraf penjelasan.
 - Teks log di `failover.sh` dibaca oleh `Status.bacaRiwayat`. Kalau teksnya diubah, ubah juga di sana.
 - Tes: `gradle :app:testDebugUnitTest`. Potret layar tersimpan di `android/app/build/potret`.
-- Kunci tanda tangan APK rilis tidak ada di repo. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
+- Kunci tanda tangan APK rilis tidak ada di repo. Pemilik menyimpannya di `kunci-server-monitor.zip`, minta file itu sebelum merakit versi baru dan ikuti `android/KUNCI-APK.md`. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
 
 ## Aturan
 - Jangan ubah netplan, rute, atau service jaringan tanpa persetujuan. Salah IP bisa memutus akses jarak jauh, termasuk sesi ini.
