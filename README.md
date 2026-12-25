@@ -98,7 +98,7 @@ Tiap 5 detik skrip mengetes internet lewat MyRepublic. Gagal 3 kali berturut-tur
 
 ## Aplikasi HP (Server Monitor)
 
-Dashboard Android untuk memantau dua mini PC lewat SSH dan Tailscale. Tidak ada program yang dipasang di mini PC, dan koneksinya dilepas begitu aplikasi ditutup. Kodenya di folder `android/`.
+Dashboard Android untuk memantau dua mini PC lewat SSH dan Tailscale. Tidak ada program yang dipasang di mini PC, dan koneksinya dilepas begitu aplikasi ditutup.
 
 1. Di tiap mini PC, pastikan SSH ada: `sudo apt install openssh-server`.
 2. Di HP, pasang Tailscale dan login dengan akun yang sama.
@@ -115,13 +115,7 @@ Yang perlu diketahui:
 - Domain dibaca dari pengaturan Nginx, Apache, atau Caddy di mini PC. Yang diatur di dalam Docker, misalnya Nginx Proxy Manager, tidak ikut terbaca.
 - HP hilang: hapus baris yang berakhiran `pantau-mini-pc` di `~/.ssh/authorized_keys` tiap mini PC.
 
-Merakit APK sendiri (butuh JDK 17+, Gradle 8.14, dan Android SDK 35):
-
-```bash
-cd android && gradle assembleDebug
-```
-
-Untuk versi yang bisa menimpa aplikasi lama, ikuti [`android/KUNCI-APK.md`](android/KUNCI-APK.md).
+Ikon aplikasinya dari Lucide dan Simple Icons, lisensinya di [`apk/LISENSI-IKON.txt`](apk/LISENSI-IKON.txt).
 
 ## Batasan
 

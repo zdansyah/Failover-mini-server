@@ -23,16 +23,9 @@ Jawab dalam bahasa Indonesia santai, langkah demi langkah. Pemilik repo masih pe
 - Orbit ikut menyebarkan IPv6 ke jaringan rumah, jadi alat lain bisa memakai kuotanya walau MyRepublic hidup. Menu Orbit tidak punya tombol IPv6, dan profil APN (`TELKOMSEL HOME`, APN `home`) tidak punya pilihan IPv4. Jangan matikan IPv6 di MyRepublic, karena alat lain malah hanya punya IPv6 dari Orbit.
 - `uninstall` belum diuji di Ubuntu asli.
 
-## Aplikasi Android (`android/`)
-- Java tanpa library UI, SSH pakai jsch. `core/` tidak bergantung ke Android, jadi bisa dites di JVM.
-- Pilihan pemilik: APK saja, tanpa VPS, tanpa bot, tanpa program tambahan di mini PC. Tampilan mengikuti contoh gambar (kartu putih, aksen biru), dengan tema terang dan gelap.
-- Pengecekan rutin (`Perintah.status`) harus tetap ringan: cuma baca `/proc`, `/sys`, dan rute. Docker dan PM2 hanya dipanggil saat layarnya dibuka, dan PM2 tidak boleh dipanggil kalau daemonnya mati (perintah pm2 akan menyalakannya).
-- Layar port (`Perintah.port`, `InfoPort`) juga hanya dipanggil saat dibuka, tanpa sudo. Pemilik ingin tampilan tambahan tetap bersih dan simpel: satu nama dan satu keterangan pendek per baris, tanpa paragraf penjelasan.
-- Teks log di `failover.sh` dibaca oleh `Status.bacaRiwayat`. Kalau teksnya diubah, ubah juga di sana.
-- `core/Rapi.java` merapikan keluaran SSH (tabel dirapatkan dan digeser, bukan dilipat) dan log (bagian berulang digabung).
-- Tampilan gagal dan kosong ikut dipotret di `TampilanTest.semuaGagal`. Potret diambil setelah digambar beberapa kali, karena kartu Internet pernah memudar sejak gambar kedua dan tes lama tidak melihatnya.
-- Tes: `gradle :app:testDebugUnitTest`. Potret layar tersimpan di `android/app/build/potret`.
-- Kunci tanda tangan APK rilis tidak ada di repo. Pemilik menyimpannya di `kunci-server-monitor.zip`, minta file itu sebelum merakit versi baru dan ikuti `android/KUNCI-APK.md`. APK dengan kunci lain tidak bisa menimpa yang lama, harus hapus aplikasinya dulu.
+## Aplikasi Android
+- Kodenya ada di repo privat `zdansyah/server-monitor-android`, sambungkan dengan `add_repo` kalau perlu. Di repo ini hanya ada file APK di `apk/`. Jangan menaruh kodenya lagi di sini.
+- Aplikasi membaca `/etc/failover.conf` dan teks log `failover.sh`. Kalau salah satunya diubah, ubah juga `Status.java` di repo itu.
 
 ## Aturan
 - Repo ini publik. Jangan tulis kunci, password, IP Tailscale, alamat MAC, IMEI, atau email pemilik di file mana pun.
