@@ -1,43 +1,71 @@
 # Failover mini server
 
-Internet dua mini PC (Ubuntu) pindah otomatis dari **MyRepublic** (utama) ke **HiFi Air** (cadangan, pakai kuota), lalu balik lagi saat MyRepublic normal. Tiap mini PC cukup punya 1 port LAN.
+Internet mini PC Ubuntu pindah otomatis dari **MyRepublic** (utama) ke **modem cadangan** berkuota seperti Orbit, lalu balik lagi saat MyRepublic normal. Tiap mini PC cukup punya 1 port LAN.
 
 ```
 Router MyRepublic (port LAN) ──┐
-Modem HiFi Air (port LAN) ─────┤
-Mini PC 1 ─────────────────────┼── Switch Tenda S105
+Modem cadangan (port LAN) ─────┤
+Mini PC 1 ─────────────────────┼── Switch (Tenda S105)
 Mini PC 2 ─────────────────────┘
 ```
 
 Cukup satu kabel dari switch ke router MyRepublic. Dua kabel bikin jaringan muter.
+
+## Hasil di alat asli
+
+Sudah jalan di dua mini PC (LENOVO dan Intel NUC) dengan modem Orbit Huawei. Waktunya dicatat di LENOVO dengan Ubuntu 24.04:
+
+| Kejadian | Lama |
+|---|---|
+| Kabel MyRepublic dicabut, pindah ke Orbit | sekitar 29 detik |
+| Kabel dicolok lagi, balik ke MyRepublic | sekitar 58 detik |
 
 ## IP yang dipakai (contoh, sesuaikan)
 
 | Alat | IP |
 |---|---|
 | Router MyRepublic | 192.168.1.1 |
-| Modem HiFi Air | 192.168.1.2 |
+| Modem cadangan | 192.168.1.2 |
 | Mini PC 1 | 192.168.1.11 |
-| Mini PC 2 | 192.168.1.12 |
+| Mini PC 2 | 192.168.1.14 |
 
-IP `.2`, `.11` dan `.12` harus di luar rentang DHCP router.
+IP `.2`, `.11` dan `.14` harus di luar rentang DHCP router, supaya tidak dipakai HP atau laptop.
 
 ## Pemasangan
 
-1. **Modem HiFi**, sebelum dicolok ke switch: ganti IP LAN ke `192.168.1.2`, lalu matikan DHCP. Kalau portnya LAN/WAN, set ke mode LAN.
-2. **Colok kabel** sesuai gambar.
-3. **IP tetap** di tiap mini PC: ikuti `netplan-contoh.yaml` (Ubuntu Server). Kerjakan di dekat mini PC. `netplan try` mengembalikan setting lama kalau tidak dikonfirmasi dalam 2 menit.
-4. **Pasang skrip** di tiap mini PC saat MyRepublic online:
+### 1. Atur modem cadangan
 
-   ```bash
-   sudo bash failover.sh install 192.168.1.2
-   ```
+Lakukan dari WiFi modem itu, **sebelum** kabelnya dicolok ke switch. Urutannya penting:
 
-   Modem cadangan lain (Orbit, dll) juga bisa, asal punya port LAN dan IP LAN-nya bisa diganti. Tambahkan namanya:
+1. Port LAN/WAN: set ke mode LAN. Di modem Huawei ada di **Pengaturan Jaringan → Ethernet**.
+2. IP LAN: ganti ke `192.168.1.2`. Di modem Huawei ada di **Lanjutan → Router → DHCP**. Sambungkan ulang WiFi, lalu buka `http://192.168.1.2`.
+3. DHCP: matikan **paling akhir**. Setelah ini HP tidak dapat IP lagi dari modem itu, jadi pengaturannya susah dibuka sebelum kabelnya dicolok ke switch.
 
-   ```bash
-   sudo bash failover.sh install 192.168.1.2 "Orbit"
-   ```
+Kalau ada tombol IPv6, matikan juga. Kalau tidak ada, HP dan alat lain di rumah mungkin ikut memakai kuotanya, jadi pantau pemakaiannya.
+
+### 2. Colok kabel
+
+Ikuti gambar di atas, lalu cek dari mini PC. Harus dibalas:
+
+```bash
+ping -c 2 192.168.1.2
+```
+
+### 3. IP tetap di tiap mini PC
+
+Ikuti `netplan-contoh.yaml` (Ubuntu Server). Kerjakan di dekat mini PC, dan pakai `sudo netplan try`. Setting lama kembali sendiri kalau tidak dikonfirmasi dalam 2 menit.
+
+### 4. Pasang skrip di tiap mini PC
+
+MyRepublic harus sedang online:
+
+```bash
+git clone https://github.com/zdansyah/Failover-mini-server.git
+cd Failover-mini-server
+sudo bash failover.sh install 192.168.1.2 "Orbit"
+```
+
+Ganti `"Orbit"` dengan nama modemmu. Kalau ada yang kurang, skrip menolak dan menyebutkan sebabnya sebelum mengubah apa pun.
 
 ## Perintah
 
@@ -48,11 +76,21 @@ sudo failover uninstall   # hapus dan kembalikan seperti semula
 
 ## Tes
 
-Cabut listrik router MyRepublic, tunggu 30 detik, lalu `sudo failover status`. Nyalakan lagi, dan jalurnya balik sekitar 1 menit setelah internetnya normal.
+Cabut kabel MyRepublic dari switch, tunggu 1 menit, lalu `sudo failover status`. Colok lagi, dan jalurnya balik sekitar 1 menit setelah internetnya normal.
+
+## Kalau bermasalah
+
+| Gejala | Biasanya karena |
+|---|---|
+| `192.168.1.2` tidak bisa di-ping | Port modem masih mode WAN, atau IP LAN-nya belum diganti |
+| Modem malah dapat IP dari MyRepublic | Port modem masih mode WAN |
+| Halaman modem tidak terbuka dari WiFi-nya | DHCP sudah mati. Isi IP manual di HP, atau reset modemnya |
+| `IPv6 dari router masih aktif` | `accept-ra: false` belum ada di netplan |
+| `rute utama bermetrik 0` | `metric: 100` belum ada di netplan |
 
 ## Cara kerja
 
-Tiap 5 detik skrip mengetes internet lewat MyRepublic. Gagal 3 kali berturut-turut: pasang rute ke HiFi dengan metric 5. Sukses 12 kali berturut-turut: rute itu dihapus. Tes selalu lewat MyRepublic, jadi tidak memakan kuota HiFi.
+Tiap 5 detik skrip mengetes internet lewat MyRepublic. Gagal 3 kali berturut-turut: pasang rute ke modem cadangan dengan metric 5. Sukses 12 kali berturut-turut: rute itu dihapus. Tes selalu lewat MyRepublic, jadi hampir tidak memakan kuota cadangan.
 
 ## Aplikasi HP (Server Monitor)
 
@@ -85,5 +123,6 @@ Untuk versi yang bisa menimpa aplikasi lama, ikuti [`android/KUNCI-APK.md`](andr
 
 - Koneksi yang sedang jalan putus sebentar saat pindah.
 - Hanya mini PC yang pindah otomatis, HP dan laptop tidak.
+- Hanya satu modem cadangan.
 - Hanya IPv4.
 - S105 mentok di 100 Mbps.

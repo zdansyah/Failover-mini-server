@@ -6,7 +6,8 @@ network:
   ethernets:
     enp1s0:                          # ganti dengan nama port dari `ip route`
       dhcp4: false
-      addresses: [192.168.1.11/24]   # mini PC 1 = .11, mini PC 2 = .12
+      accept-ra: false               # matikan IPv6 dari router, karena failover hanya memindah IPv4
+      addresses: [192.168.1.11/24]   # mini PC 1 = .11, mini PC 2 = .14
       routes:
         - to: default
           via: 192.168.1.1           # IP router MyRepublic

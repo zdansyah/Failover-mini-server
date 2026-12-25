@@ -117,6 +117,11 @@ install_it() {
   if ! main_ok && ! main_ok; then
     die "server tes ($TARGETS) tidak menjawab lewat $GW1. MyRepublic sedang mati, atau memblokir ping. Kalau diblokir, ganti TARGETS di skrip."
   fi
+  # jangan pakai filter "dev": rute dari dua router sekaligus (nexthop) tidak ikut tampil
+  if ip -6 route show default 2>/dev/null | grep -qw "dev $IFACE"; then
+    # skrip ini hanya memindah IPv4, jadi IPv6 akan tetap mengarah ke MyRepublic yang mati
+    die "IPv6 dari router masih aktif di $IFACE. Tambahkan 'accept-ra: false' di netplan dulu."
+  fi
   if backup_ok; then
     echo "OK: internet lewat $NAME2 jalan."
   else
