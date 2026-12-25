@@ -20,6 +20,10 @@ Sudah jalan di dua mini PC (LENOVO dan Intel NUC) dengan modem Orbit Huawei. Wak
 | Kabel MyRepublic dicabut, pindah ke Orbit | sekitar 29 detik |
 | Kabel dicolok lagi, balik ke MyRepublic | sekitar 58 detik |
 
+Tampilannya di aplikasi Server Monitor: saat memakai Orbit, riwayatnya, lalu setelah kembali ke MyRepublic.
+
+![Server Monitor saat pindah ke Orbit, riwayat perpindahan, dan setelah kembali ke MyRepublic](docs/server-monitor.png)
+
 ## IP yang dipakai (contoh, sesuaikan)
 
 | Alat | IP |
