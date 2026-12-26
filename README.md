@@ -101,8 +101,8 @@ Tiap 5 detik skrip mengetes internet lewat MyRepublic. Gagal 3 kali berturut-tur
 Dashboard Android untuk memantau dua mini PC lewat SSH. Di WiFi rumah memakai IP rumah, di luar rumah memakai Tailscale. Tidak ada program yang dipasang di mini PC, dan koneksinya dilepas begitu aplikasi ditutup.
 
 1. Di tiap mini PC, pastikan SSH ada: `sudo apt install openssh-server`.
-2. Kalau mau dipantau dari luar rumah juga, pasang Tailscale di HP dan login dengan akun yang sama.
-3. Pasang APK dari folder [`apk/`](apk/), tekan **Tambah mini PC**, isi IP di rumah, IP Tailscale, atau dua-duanya, lalu username dan password Ubuntu. Password dipakai sekali untuk memasang kunci SSH milik HP, lalu tidak disimpan.
+2. Di HP, pasang Tailscale dan login dengan akun yang sama. Kalau hanya dipakai di rumah, langkah ini boleh dilewati.
+3. Pasang APK dari folder [`apk/`](apk/), tekan **Tambah mini PC**, isi IP Tailscale, username, dan password Ubuntu. IP di rumah terisi sendiri setelah tersambung. Tanpa Tailscale, isi IP di rumah saja. Password dipakai sekali untuk memasang kunci SSH milik HP, lalu tidak disimpan.
 
 Yang bisa dilakukan: lihat internet yang dipakai, CPU, RAM, disk, suhu, dan riwayat pindah internet; lihat log dan restart container Docker atau app PM2; lihat port yang terbuka, programnya, dan sisa umur SSL tiap domain; mengetik perintah; restart mini PC (minta password tiap kali).
 
